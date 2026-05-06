@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bell Schedule</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- Arc decoration -->
+  <div class="arc" id="arc"></div>
+
+  <!-- Weather (position toggled by settings) -->
+  <div class="weather hidden" id="weather">
+    <svg class="weather-icon" id="weather-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4 4 0 003 15z"/>
+    </svg>
+    <span id="weather-temp">--°F</span>
+  </div>
+
+  <!-- Main display -->
+  <main class="main">
+    <div class="timer-wrap">
+      <div class="timer" id="timer">--:--</div>
+      <div class="period-name" id="period-name">Loading...</div>
+      <div class="day-type" id="day-type"></div>
+    </div>
+  </main>
+
+  <!-- Bottom navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn" id="btn-settings" title="Settings" onclick="openSettings()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+    </button>
+    <button class="nav-btn" id="btn-schedule" title="Full Schedule" onclick="openScheduleView()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+    </button>
+    <button class="nav-btn nav-sis" id="btn-sis" title="SIS" onclick="openLink('sis')">
+      <span>SIS</span>
+    </button>
+    <button class="nav-btn" id="btn-google" title="Google" onclick="openLink('google')">
+      <svg viewBox="0 0 24 24" width="20" height="20">
+        <path fill="#8fa8c8" d="M21.35 11.1H12v2.9h5.35C16.83 16.33 14.68 18 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.49 0 2.85.55 3.88 1.44l2.12-2.12A9.94 9.94 0 0012 4C7.03 4 3 8.03 3 13s4.03 9 9 9c5.25 0 8.74-3.67 8.74-8.84 0-.59-.06-1.12-.39-2.06z"/>
+      </svg>
+    </button>
+    <button class="nav-btn" id="btn-notify" title="Notifications" onclick="openNotifications()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- ===== Settings Modal ===== -->
+  <div class="modal-overlay hidden" id="modal-overlay" onclick="closeSettings(event)">
+    <div class="modal" id="settings-modal">
+      <div class="modal-sidebar">
+        <h2 class="modal-title">Settings</h2>
+        <nav class="modal-nav">
+          <a class="modal-nav-item active" data-section="appearance" onclick="showSection('appearance')">Appearance</a>
+          <a class="modal-nav-item" data-section="calendar" onclick="showSection('calendar')">Calendar</a>
+          <a class="modal-nav-item" data-section="classes" onclick="showSection('classes')">Classes</a>
+          <a class="modal-nav-item" data-section="pinned" onclick="showSection('pinned')">Pinned</a>
+        </nav>
+        <div class="modal-sidebar-footer">
+          <button class="sidebar-action" onclick="clearSettings()">Clear Settings</button>
+          <button class="sidebar-action" onclick="showAllNotifications()">Show All Notifications</button>
+          <span class="version">v1.0.0</span>
+        </div>
+      </div>
+      <div class="modal-body" id="modal-body">
+
+        <!-- Appearance Section -->
+        <div class="section active" id="section-appearance">
+          <div class="setting-row">
+            <div class="setting-group">
+              <label class="setting-label">Theme</label>
+              <select class="setting-select" id="theme-select" onchange="applyTheme(this.value)">
+                <option value="arctic">Arctic</option>
+                <option value="midnight">Midnight</option>
+                <option value="dusk">Dusk</option>
+                <option value="forest">Forest</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label class="setting-label">Font</label>
+              <select class="setting-select" id="font-select" onchange="applyFont(this.value)">
+                <option value="sans">Sans Serif</option>
+                <option value="mono">Monospace</option>
+                <option value="serif">Serif</option>
+              </select>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-group">
+              <label class="setting-label">Arc</label>
+              <label class="toggle">
+                <input type="checkbox" id="arc-toggle" onchange="toggleArc(this.checked)" checked />
+                <span class="toggle-slider"></span>
+                <span class="toggle-label" id="arc-label">On</span>
+              </label>
+            </div>
+            <div class="setting-group">
+              <label class="setting-label">Arc Size</label>
+              <input type="range" class="setting-slider" id="arc-size" min="20" max="100" value="65"
+                oninput="updateArcSize(this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <div class="section" id="section-calendar">
+          <div class="setting-group full">
+            <label class="setting-label">Schedule Override</label>
+            <div class="radio-group">
+              <label class="radio-item">
+                <input type="radio" name="sched-override" value="auto" checked onchange="setScheduleOverride('auto')" />
+                <span>Auto (by day)</span>
+              </label>
+              <label class="radio-item">
+                <input type="radio" name="sched-override" value="minimum" onchange="setScheduleOverride('minimum')" />
+                <span>Minimum Day</span>
+              </label>
+              <label class="radio-item">
+                <input type="radio" name="sched-override" value="assembly" onchange="setScheduleOverride('assembly')" />
+                <span>Assembly</span>
+              </label>
+            </div>
+          </div>
+          <div class="setting-group full">
+            <label class="setting-label">Tune (minute offset)</label>
+            <div class="slider-row">
+              <input type="range" class="setting-slider" id="tune-slider" min="-10" max="10" value="0"
+                oninput="setTune(this.value)" />
+              <span class="slider-val" id="tune-val">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classes Section -->
+        <div class="section" id="section-classes">
+          <label class="setting-label">Period Names</label>
+          <div class="period-list" id="period-list">
+            <!-- generated by JS -->
+          </div>
+        </div>
+
+        <!-- Pinned Section -->
+        <div class="section" id="section-pinned">
+          <div class="setting-row">
+            <div class="setting-group">
+              <label class="setting-label">Weather</label>
+              <div class="radio-group horizontal">
+                <label class="radio-item"><input type="radio" name="weather-pos" value="left" onchange="setWeatherPos('left')"><span>Left</span></label>
+                <label class="radio-item"><input type="radio" name="weather-pos" value="right" checked onchange="setWeatherPos('right')"><span>Right</span></label>
+                <label class="radio-item"><input type="radio" name="weather-pos" value="off" onchange="setWeatherPos('off')"><span>Off</span></label>
+              </div>
+            </div>
+            <div class="setting-group">
+              <label class="setting-label">Notifications</label>
+              <div class="radio-group horizontal">
+                <label class="radio-item"><input type="radio" name="notif-pos" value="left" onchange="setNotifPos('left')"><span>Left</span></label>
+                <label class="radio-item"><input type="radio" name="notif-pos" value="right" checked onchange="setNotifPos('right')"><span>Right</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="setting-group full">
+            <label class="setting-label">Unit</label>
+            <div class="radio-group horizontal">
+              <label class="radio-item"><input type="radio" name="temp-unit" value="f" checked onchange="setTempUnit('f')"><span>°F</span></label>
+              <label class="radio-item"><input type="radio" name="temp-unit" value="c" onchange="setTempUnit('c')"><span>°C</span></label>
+            </div>
+          </div>
+          <div class="setting-group full">
+            <label class="setting-label">Quick Links</label>
+            <label class="toggle inline">
+              <input type="checkbox" id="links-newtab" checked />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Open in New Tab</span>
+            </label>
+            <div id="quick-links-list"></div>
+            <button class="add-btn" onclick="addQuickLink()">+ Add</button>
+          </div>
+        </div>
+
+      </div>
+      <button class="modal-close" onclick="closeSettings()">&#x2715;</button>
+    </div>
+  </div>
+
+  <!-- ===== Schedule View Modal ===== -->
+  <div class="modal-overlay hidden" id="schedule-overlay" onclick="closeScheduleView(event)">
+    <div class="modal schedule-modal" id="schedule-modal">
+      <h2 class="modal-title standalone" id="schedule-modal-title">Today's Schedule</h2>
+      <div class="schedule-list" id="schedule-list"></div>
+      <button class="modal-close" onclick="closeScheduleView()">&#x2715;</button>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
