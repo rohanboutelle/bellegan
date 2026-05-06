@@ -182,7 +182,9 @@ function applyAllSettings() {
   document.getElementById('tune-slider').value = s.tune;
   document.getElementById('tune-val').textContent = s.tune > 0 ? '+' + s.tune : s.tune;
 
-  // Theme & font selects
+  // Apply theme/font to DOM
+  document.documentElement.setAttribute('data-theme', s.theme);
+  if (s.font && s.font !== 'sans') document.documentElement.setAttribute('data-font', s.font);
   document.getElementById('theme-select').value = s.theme;
   document.getElementById('font-select').value = s.font;
 
@@ -214,7 +216,9 @@ function applyTheme(v) {
 
 function applyFont(v) {
   state.settings.font = v;
-  document.documentElement.setAttribute('data-font', v);
+  // remove all font data attrs then set
+  document.documentElement.removeAttribute('data-font');
+  if (v !== 'sans') document.documentElement.setAttribute('data-font', v);
   saveSettings();
 }
 
